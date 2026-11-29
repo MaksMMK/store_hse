@@ -1,3 +1,8 @@
+# Задача 1.2( Зачем нужен partitionOverwriteMode=dynamic)
+# Без него mode("overwrite") удалил бы ВСЮ таблицу и записал только 3 дня окна - история пропала бы
+# С dynamic Spark перезаписывает только те папки по датам, которые есть в новых данных
+# Повторный запуск с той же датой заменит те же 3 папки и не будет создавать дубликат
+
 import argparse
 import os
 from datetime import datetime, timedelta
