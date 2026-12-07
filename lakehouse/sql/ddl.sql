@@ -1,9 +1,5 @@
--- Пять таблиц витрин в Iceberg. Скрипт можно запускать повторно: if not exists ничего не пересоздаёт.
--- Типы взяты из raw (show columns from iceberg.raw.<таблица>) и из того, что считают facts.sql и dimensions.sql.
-
 create schema if not exists iceberg.marts;
 
--- Заказ без тестовых. Пример из задания.
 create table if not exists iceberg.marts.fct_orders (
     order_id integer,
     customer_id integer,
@@ -21,9 +17,6 @@ create table if not exists iceberg.marts.fct_orders (
 )
 with (partitioning = array['order_date']);
 
--- Товар в заказе. order_item_id = '<order_id>-<product_id>', поэтому varchar.
--- line_amount = quantity * unit_price - discount_amount: integer * decimal(12, 2) даёт decimal(22, 2),
--- после вычитания decimal(12, 2) получается decimal(23, 2). Берём ровно этот тип, чтобы сумма не обрезалась.
 create table if not exists iceberg.marts.fct_order_items (
     order_item_id varchar,
     order_id integer,
@@ -38,9 +31,6 @@ create table if not exists iceberg.marts.fct_order_items (
 )
 with (partitioning = array['order_date']);
 
--- Клиент, включая тех, кто ничего не купил.
--- registered_at и first_confirmed_at - моменты времени, поэтому timestamp(6), а не date.
--- count(*) в Trino возвращает bigint, выручку dimensions.sql приводит к decimal(18, 2).
 create table if not exists iceberg.marts.dim_customers (
     customer_id integer,
     registered_at timestamp(6),
@@ -53,7 +43,6 @@ create table if not exists iceberg.marts.dim_customers (
     is_buyer boolean
 );
 
--- Товар с цепочкой категорий.
 create table if not exists iceberg.marts.dim_products (
     product_id integer,
     product_name varchar,
@@ -63,7 +52,6 @@ create table if not exists iceberg.marts.dim_products (
     root_category_name varchar
 );
 
--- Календарь: календарная дата - date. year(), quarter(), month(), day_of_week() в Trino возвращают bigint.
 create table if not exists iceberg.marts.dim_dates (
     order_date date,
     year bigint,
