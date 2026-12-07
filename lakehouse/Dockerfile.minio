@@ -5,7 +5,6 @@ RUN curl --fail --location --retry 3 https://codeload.github.com/minio/minio/tar
 
 FROM golang:1.22.8-alpine@sha256:f56a8a4a1aea41bc4694728b69c219af1523aea15690cbbed82dc9bac81e6603 AS build
 ENV CGO_ENABLED=0 GOMAXPROCS=2
-ENV GOPROXY=https://goproxy.io,https://proxy.golang.org,direct
 COPY --from=source /tmp/minio-source.tar.gz /tmp/minio-source.tar.gz
 RUN mkdir /src && tar -xzf /tmp/minio-source.tar.gz -C /src --strip-components=1
 WORKDIR /src
